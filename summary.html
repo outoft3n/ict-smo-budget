@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ICT SMO แบบสรุปโครงการ</title><link rel="stylesheet" href="letters.css"><script src="summary.js" defer></script><script src="project.js" defer></script>  <link rel="stylesheet" href="screen.css" media="screen">
+  <link rel="stylesheet" href="project.css">
+  <style>
+    .photo-card img { display: block; max-width: 100%; max-height: 160px; margin: 10px auto; }
+    .photo-card input { font: 14px Arial, sans-serif; }
+    .paper figure { margin: 5mm 0; text-align: center; break-inside: avoid; }
+    .paper figure img { display: block; max-width: 100%; max-height: 115mm; margin: 0 auto 2mm; }
+    .paper figcaption { white-space: pre-wrap; }
+    .expenses td:nth-last-child(-n+3) { text-align: right; }
+    .expenses th { vertical-align: middle; }
+    #photos { margin-top: 12px; }
+  </style>
+</head>
+<body data-form="summary">
+<header class="app-header no-print"><img class="app-brand" src="assets/logo.png" alt="MU ICT Student Association logo"><div class="app-heading"><h1 data-th="แบบสรุปโครงการ" data-en="Project Summary">แบบสรุปโครงการ</h1><p data-th="กรอกข้อมูลเพื่อจัดทำเอกสารโครงการ" data-en="Enter details to prepare the official document.">กรอกข้อมูลเพื่อจัดทำเอกสารโครงการ</p></div>
+<div class="actions"><button class="secondary" onclick="location.href='index.html'" data-th="เลือกแบบฟอร์ม" data-en="Choose form">เลือกแบบฟอร์ม</button><button class="secondary" id="sampleButton" data-th="โหลดตัวอย่าง" data-en="Load sample">โหลดตัวอย่าง</button><button class="secondary" id="downloadButton" data-th="บันทึกข้อมูล" data-en="Save data">บันทึกข้อมูล</button><label class="file-button"><span data-th="เปิดข้อมูล" data-en="Open data">เปิดข้อมูล</span><input id="uploadInput" type="file" accept=".json,application/json"></label><button class="primary" id="printButton" data-th="พิมพ์ / บันทึก PDF" data-en="Print / Save PDF">พิมพ์ / บันทึก PDF</button></div></header>
+<main class="workspace"><section class="panel form-panel no-print"><h2 class="panel-title">
+      <span id="editorTitle" data-th="ข้อมูลโครงการ" data-en="Document information">ข้อมูลโครงการ</span>
+      <label class="language">ภาษา / Language
+        <select id="language">
+          <option value="th">TH · ไทย</option>
+          <option value="en">EN · English</option>
+        </select>
+      </label>
+    </h2><form class="form-body" id="projectForm"></form></section><section class="panel"><h2 class="panel-title no-print" data-th="ตัวอย่างเอกสาร A4" data-en="A4 preview">ตัวอย่างเอกสาร A4</h2><div class="preview-wrap" id="preview"></div></section></main></body></html>

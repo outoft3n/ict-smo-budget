@@ -1,0 +1,28 @@
+.list-row { display: flex; gap: 8px; align-items: end; }
+.list-row label { flex: 1; min-width: 0; }
+.list-row button { margin-bottom: 15px; }
+.form-body input[type="date"] { max-width: 100%; }
+.months { display: grid; grid-template-columns: repeat(4, 1fr); }
+.months label { margin: 0; }
+.paper { font-size: 16pt; overflow-wrap: anywhere; }
+.paper p { white-space: pre-wrap; margin: 2mm 0; }
+.paper h3 { margin: 4mm 0 1mm; font-size: inherit; break-after: avoid; }
+.paper .item { margin-left: 9mm; }
+.count-row { flex-wrap: wrap; }
+.count-row .grid-2 { flex-basis: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.count-row + .count-row { border-top: 1px solid #d9e6dd; padding-top: 12px; }
+.document-table { font-size: 14pt; }
+.document-table :is(td, th) { height: 8mm; padding: 1mm; vertical-align: middle; white-space: pre-wrap; }
+.schedule :is(td, th) { padding: .5mm; text-align: center; }
+.schedule td:first-child, .schedule td:nth-child(2), .schedule th[rowspan]:nth-child(2) {
+  text-align: left;
+  padding-left: 2mm;
+}
+.language { display: flex; align-items: center; gap: 12px; margin: 0; }
+.language select { width: auto; margin: 0; font: 14px Arial, sans-serif; }
+.form-panel .panel-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.expenses td:last-child { text-align: right; }
+.total { font-weight: bold; }
+@media screen and (min-width: 1121px) {
+  .form-panel, .preview-wrap { max-height: 90vh; overflow: auto; }
+}

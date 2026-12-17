@@ -6,19 +6,24 @@ function translate(th, en) {
   return language.value === "th" ? th : en;
 }
 
+const isSummary = document.body.dataset.form === "summary";
 const details = {
   title: ["ชื่อโครงการ", "Project name"], rationale: ["หลักการและเหตุผล", "Rationale"], objectives: ["วัตถุประสงค์", "Objectives"],
   date: ["วันที่จัดกิจกรรม/โครงการ", "Activity date or period"], venue: ["สถานที่จัดกิจกรรม/โครงการ", "Venue"], participants: ["จำนวนผู้เข้าร่วม", "Participant counts"],
   audience: ["กลุ่มเป้าหมาย", "Target groups"], club: ["ชื่อชมรม", "Club name"], academic: ["ปีการศึกษา (พ.ศ.)", "Academic year (B.E.)"],
   fiscal: ["ปีงบประมาณ (พ.ศ.)", "Fiscal year (B.E.)"]
 };
-const groups = {
+if (isSummary) {
+  for (const key of ["club", "academic", "fiscal"]) delete details[key];
+  details.venue = ["สถานที่จัดโครงการ", "Venue"];
+}
+const groups = isSummary ? summaryGroups : {
   team: { title: ["ผู้รับผิดชอบโครงการ", "Project team"], item: ["สมาชิก", "member"], fields: [["หลักสูตร", "Program"], ["รหัสนักศึกษา", "Student ID"], ["ชื่อ – สกุล", "Full name"], ["ตำแหน่ง", "Position"]], count: 2 },
   plan: { title: ["แผนการดำเนินงาน", "Implementation plan"], item: ["กิจกรรม", "activity"], fields: [["กิจกรรม/ขั้นตอนการดำเนินงาน", "Activity or step"], ["ผู้รับผิดชอบ", "Responsible person"]], count: 3 },
   indicators: { title: ["ตัวชี้วัด", "Performance indicators"], item: ["ตัวชี้วัด", "indicator"], fields: [["ตัวชี้วัด", "Indicator"], ["เป้าหมาย", "Target"], ["หน่วยนับ", "Unit"]], count: 1, minimum: 1 },
   costs: { title: ["งบประมาณที่ขอรับการสนับสนุน", "Requested budget"], item: ["รายการค่าใช้จ่าย", "expense"], fields: [["หมวด", "Category"], ["รายละเอียดค่าใช้จ่าย", "Description"], ["จำนวน", "Quantity"], ["จำนวนเงิน (บาท)", "Amount (THB)"]], count: 1, minimum: 1 }
 };
-const defaults = { academic: "2569", fiscal: "2570" };
+const defaults = isSummary ? {} : { academic: "2569", fiscal: "2570" };
 const sample = {
   ...defaults,
   title: "เวิร์กช็อปการเล่นดนตรีเป็นวง",
@@ -63,17 +68,16 @@ function addRow(key, values = []) {
       if (value && !["ICT", "DST"].includes(value)) control.add(new Option(value, value));
     } else {
       control = document.createElement("input");
-      if (key === "costs" && index === 3) control.type = "number";
+      if (key === "costs" && index >= 3) {
+        control.type = "number";
+        control.min = "0";
+        control.step = "0.01";
+      }
     }
     control.value = value;
     wrapper.append(translate(...label), control);
     card.append(wrapper);
   });
-  if (key === "costs") {
-    const amount = card.querySelector("input[type=number]");
-    amount.min = "0";
-    amount.step = "0.01";
-  }
   if (key === "plan") {
     card.insertAdjacentHTML("beforeend", `<div class="months">${months.map(month =>
       `<label class="check-field"><input type="checkbox" value="${month}" ${values.slice(2).includes(month) ? "checked" : ""}>${new Date(2000, month - 1).toLocaleString(language.value, {month:"short"})}</label>`
@@ -244,6 +248,7 @@ function load(data) {
     for (const row of entries) addRow(key, row);
     if (group.minimum && !entries.length) addRow(key);
   }
+  if (isSummary) addEvaluation(data);
   form.insertAdjacentHTML("beforeend", `<div class="form-footer"><button type="button" class="danger">${translate("ล้างข้อมูล", "Clear form")}</button></div>`);
   form.querySelector(".form-footer button").onclick = () => load(defaults);
   render();
@@ -263,6 +268,9 @@ function collect() {
       ...Array.from(card.querySelectorAll("input:checked"), input => Number(input.value))
     ]);
   }
+  if (isSummary) {
+    data.photos = collectPhotos();
+  }
   return data;
 }
 
@@ -276,11 +284,10 @@ function numbered(value, section, minimum) {
     `<p class="item">${section}.${i + 1}. ${lines[i] || ""}</p>`).join("");
 }
 
-function countList(entries, section) {
+function countList(entries, section, offset = 0) {
   return entries.map(([name, count, unit], index) => {
-    const amount = count ? translate(`จำนวน ${count}`, `N = ${count}`) : "";
-    const text = [name, amount, unit].filter(Boolean).join(" ");
-    return `<p class="item">${section}.${index + 1}. ${escapeText(text)}</p>`;
+    const text = [name, count, unit].filter(Boolean).join(" ");
+    return `<p class="item">${section}.${offset + index + 1}. ${escapeText(text)}</p>`;
   }).join("");
 }
 
@@ -308,23 +315,28 @@ function render() {
   const picker = form.elements.namedItem("date");
   if (picker.valueAsDate) info.date = formatDate(picker.valueAsDate);
   const previous = /^\d{4}$/.test(info.fiscal) ? Number(info.fiscal) - 1 : "";
-  const total = data.costs.reduce((sum, row) => sum + Math.round(Number(row[3]) * 100), 0);
   const logo = '<img class="document-logo" src="assets/logo.png" alt="MU ICT Student Association">';
   const label = key => translate(...details[key]);
   const column = (key, index) => translate(...groups[key].fields[index]);
-  const club = info.club || "___________";
-  const organizer = translate(
-    `ชมรม ${club} ภายใต้สโมสรนักศึกษาคณะเทคโนโลยีสารสนเทศและการสื่อสาร ปีการศึกษา ${info.academic}`,
-    `${club}, Faculty of Information and Communication Technology Student Association, Academic Year B.E. ${info.academic}`
-  );
-  preview.innerHTML = `
+  const introduction = `
     <article class="paper" lang="${language.value}">
       ${logo}
       <p><b>1. ${label("title")}:</b> ${info.title}</p>
       <p><b>2. ${label("rationale")}:</b> ${info.rationale}</p>
       <h3>3. ${label("objectives")}</h3>${numbered(info.objectives, 3, 3)}
       <p><b>4. ${label("date")}:</b> ${info.date}</p>
-      <p><b>5. ${label("venue")}:</b> ${info.venue}</p>
+      <p><b>5. ${label("venue")}:</b> ${info.venue}</p>`;
+  if (isSummary) {
+    renderSummary(data, introduction, logo);
+    return;
+  }
+  const total = data.costs.reduce((sum, row) => sum + Math.round(Number(row[3]) * 100), 0);
+  const club = info.club || "___________";
+  const organizer = translate(
+    `ชมรม ${club} ภายใต้สโมสรนักศึกษาคณะเทคโนโลยีสารสนเทศและการสื่อสาร ปีการศึกษา ${info.academic}`,
+    `${club}, Faculty of Information and Communication Technology Student Association, Academic Year B.E. ${info.academic}`
+  );
+  preview.innerHTML = `${introduction}
       <h3>6. ${label("participants")}</h3>${countList(data.participants, 6)}
       <h3>7. ${label("audience")}</h3>${countList(data.audience, 7)}
       <p><b>8. ${translate("รับผิดชอบหลัก", "Organizing club")}:</b> ${organizer}</p>
@@ -367,7 +379,10 @@ function render() {
 language.onchange = () => load(collect());
 form.oninput = render;
 form.onsubmit = event => event.preventDefault();
-document.querySelector("#sampleButton").onclick = () => load(translate(sample, englishSample));
+document.querySelector("#sampleButton").onclick = () => {
+  const example = translate(sample, englishSample);
+  load(isSummary ? summarySample(example) : example);
+};
 document.querySelector("#printButton").onclick = () => {
   if (form.reportValidity()) window.print();
 };
@@ -376,7 +391,7 @@ document.querySelector("#downloadButton").onclick = () => {
   const file = new Blob([JSON.stringify(collect(), null, 2)], {type: "application/json"});
   const link = document.createElement("a");
   link.href = URL.createObjectURL(file);
-  link.download = "club-project-proposal.json";
+  link.download = isSummary ? "club-project-summary.json" : "club-project-proposal.json";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
@@ -386,6 +401,7 @@ document.querySelector("#uploadInput").onchange = async event => {
   event.target.value = "";
   try {
     const data = JSON.parse(await file.text());
+    if (isSummary) upgradeSummary(data);
     const validDetails = Object.keys(details).every(key =>
       typeof data[key] === "string" ||
       (["participants", "audience"].includes(key) && Array.isArray(data[key]) &&
@@ -396,9 +412,12 @@ document.querySelector("#uploadInput").onchange = async event => {
         Array.isArray(row) && group.fields.every((_, i) => typeof row[i] === "string") &&
         row.slice(group.fields.length).every(month => key === "plan" && months.includes(month))));
     if (!validDetails || !validGroups) throw new Error("Invalid project");
+    if (isSummary) await validateEvaluation(data);
     load(data);
   } catch {
-    alert(translate("กรุณาเลือกไฟล์ JSON ที่บันทึกจากแบบเสนอโครงการ", "Open a JSON file saved from Project Proposal."));
+    alert(isSummary
+      ? translate("กรุณาเลือกไฟล์ JSON ที่บันทึกจากแบบสรุปโครงการ", "Open a JSON file saved from Project Summary.")
+      : translate("กรุณาเลือกไฟล์ JSON ที่บันทึกจากแบบเสนอโครงการ", "Open a JSON file saved from Project Proposal."));
   }
 };
 load(defaults);
