@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ICT SMO แบบเสนอโครงการ</title><link rel="stylesheet" href="letters.css"><script src="project.js" defer></script>  <link rel="stylesheet" href="screen.css" media="screen">
+  <style>
+    .list-row { display: flex; gap: 8px; align-items: end; }
+    .list-row label { flex: 1; min-width: 0; }
+    .list-row button { margin-bottom: 15px; }
+    .form-body input[type="date"] { max-width: 100%; }
+    .months { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .months label { margin: 0; }
+    .paper { font-size: 16pt; overflow-wrap: anywhere; }
+    .paper p { white-space: pre-wrap; margin: 2mm 0; }
+    .paper h3 { margin: 4mm 0 1mm; font-size: inherit; break-after: avoid; }
+    .paper .item { margin-left: 9mm; }
+    .count-row { flex-wrap: wrap; }
+    .count-row .grid-2 { flex-basis: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .count-row + .count-row { border-top: 1px solid #d9e6dd; padding-top: 12px; }
+    .document-table { font-size: 14pt; }
+    .document-table :is(td, th) { height: 8mm; padding: 1mm; vertical-align: middle; white-space: pre-wrap; }
+    .schedule :is(td, th) { padding: .5mm; text-align: center; }
+    .schedule td:first-child, .schedule td:nth-child(2), .schedule th[rowspan]:nth-child(2) {
+      text-align: left;
+      padding-left: 2mm;
+    }
+    .language { display: flex; align-items: center; gap: 12px; margin: 0; }
+    .language select { width: auto; margin: 0; font: 14px Arial, sans-serif; }
+    .form-panel .panel-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .expenses td:last-child { text-align: right; }
+    .total { font-weight: bold; }
+    @media screen and (min-width: 1121px) {
+      .form-panel, .preview-wrap { max-height: 90vh; overflow: auto; }
+    }
+  </style>
+</head>
+<body data-form="project">
+<header class="app-header no-print"><img class="app-brand" src="assets/logo.png" alt="MU ICT Student Association logo"><div class="app-heading"><h1 data-th="แบบเสนอโครงการ" data-en="Project Proposal">แบบเสนอโครงการ</h1><p data-th="กรอกข้อมูลเพื่อจัดทำเอกสารโครงการ" data-en="Enter details to prepare the official document.">กรอกข้อมูลเพื่อจัดทำเอกสารโครงการ</p></div>
+<div class="actions"><button class="secondary" onclick="location.href='index.html'" data-th="เลือกแบบฟอร์ม" data-en="Choose form">เลือกแบบฟอร์ม</button><button class="secondary" id="sampleButton" data-th="โหลดตัวอย่าง" data-en="Load sample">โหลดตัวอย่าง</button><button class="secondary" id="downloadButton" data-th="บันทึกข้อมูล" data-en="Save data">บันทึกข้อมูล</button><label class="file-button"><span data-th="เปิดข้อมูล" data-en="Open data">เปิดข้อมูล</span><input id="uploadInput" type="file" accept=".json,application/json"></label><button class="primary" id="printButton" data-th="พิมพ์ / บันทึก PDF" data-en="Print / Save PDF">พิมพ์ / บันทึก PDF</button></div></header>
+<main class="workspace"><section class="panel form-panel no-print"><h2 class="panel-title">
+      <span id="editorTitle" data-th="ข้อมูลโครงการ" data-en="Document information">ข้อมูลโครงการ</span>
+      <label class="language">ภาษา / Language
+        <select id="language">
+          <option value="th">TH · ไทย</option>
+          <option value="en">EN · English</option>
+        </select>
+      </label>
+    </h2><form class="form-body" id="projectForm"></form></section><section class="panel"><h2 class="panel-title no-print" data-th="ตัวอย่างเอกสาร A4" data-en="A4 preview">ตัวอย่างเอกสาร A4</h2><div class="preview-wrap" id="preview"></div></section></main></body></html>
